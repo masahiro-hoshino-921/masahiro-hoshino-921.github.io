@@ -2,6 +2,20 @@
 
 // Presentations data
 const presentationsData = [
+    {
+        type: "workshop",
+        title: "Universality in many-body quantum magic",
+        authors: "Masahiro Hoshino, Masaki Oshikawa, Ryota Matsuda, Yuto Ashida",
+        venue: "Tensor Network States: Algorithms and Applications (TNSAA) workshop 2026",
+        location: "RIKEN Center for Computational Science (R-CCS), Kobe, Japan",
+        date: "2025-12-17",
+        format: "oral",
+        status: "Upcoming",
+        abstract: "Along with entanglement, which governs the efficiency of tensor-network simulations, nonstabilizerness (magic) and non-Gaussianity are crucial resources for achieving quantum computational advantage, quantifying how far a quantum state lies from classically simulable stabilizer and Gaussian states. The stabilizer Rényi entropy (SRE) has emerged as a computationally tractable measure of nonstabilizerness, and numerical studies have revealed its universal behavior in critical quantum spin chains. In this talk, I will first explain the origin of this universality using boundary conformal field theory: the SRE contains a universal constant term linked to the g-factor of the boundary condition imposed by Bell-state measurements. I will then introduce the magic Rényi entropy (MRE), which extends this framework to non-Gaussianity in bosonic and fermionic systems on an equal footing with spins. In fermionic systems, non-Gaussianity can either continuously shift the universal term or drive a boundary transition via bulk-induced boundary renormalization-group flows, as demonstrated for Tomonaga–Luttinger liquids. I will also present a universal upper bound and a phase transition in many-body fermionic non-Gaussianity. Finally, I will introduce an efficient sampling method for evaluating the MRE from matrix product states.",
+        slides: "",
+        video: "",
+        poster: ""
+    },
         {
         type: "domesticconference",
         title: "量子カオスと非ガウシアン性",
