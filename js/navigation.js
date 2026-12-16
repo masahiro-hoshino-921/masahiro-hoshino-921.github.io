@@ -25,7 +25,8 @@ const IMAGE_CHANGE_INTERVAL = 4000; // 4 seconds
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const allNavLinks = document.querySelectorAll('.nav-link');
+    const header = document.querySelector('header');
+    const allNavLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
     const headerNavLinks = document.querySelectorAll('.nav-link');
     const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
     const pageSections = document.querySelectorAll('.page-content');
@@ -56,7 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (targetId && targetId.startsWith('#')) {
                     const targetElement = document.querySelector(targetId);
                     if (targetElement) {
-                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                        targetElement.scrollIntoView();
                     }
                 }
 
@@ -82,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // --- 1. スムーススクロール機能 ---
-    allNavLinks.forEach(link => {
+    headerNavLinks.forEach(link => {
         link.addEventListener('click', function (e) {
             e.preventDefault();
             const targetId = this.getAttribute('href');
@@ -90,9 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (targetId && targetId.startsWith('#')) {
                 const targetElement = document.querySelector(targetId);
                 if (targetElement) {
-                    targetElement.scrollIntoView({
-                        behavior: 'smooth'
-                    });
+                    targetElement.scrollIntoView();
                 }
             }
 
@@ -114,54 +113,38 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
             const homeElement = document.getElementById('home');
             if (homeElement) {
-                homeElement.scrollIntoView({
-                    behavior: 'smooth'
-                });
+                homeElement.scrollIntoView();
                 updateActiveNavLinks('home'); // ナビゲーションをHomeに更新
                 startImageSlideshow(); // スライドショーを再開
             }
         });
     }
 
-    // --- 2. スクロールスパイ (IntersectionObserver) ---
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.3 // セクションが30%見えたらトリガー
-    };
+    // 長い発表一覧でも、固定ヘッダーの下にあるセクションを選択する。
+    let activePage;
+    function syncActiveSection() {
+        const marker = Math.max(header.offsetHeight + 32, window.innerHeight / 4);
+        const atBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+        let current = pageSections[0];
+        for (const section of pageSections) {
+            if (!atBottom && section.getBoundingClientRect().top > marker) break;
+            current = section;
+        }
+        updateActiveNavLinks(current.id);
+    }
 
-    const observerCallback = (entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const targetPage = entry.target.id;
-                updateActiveNavLinks(targetPage);
-            }
-        });
-    };
+    window.addEventListener('scroll', syncActiveSection, { passive: true });
+    window.addEventListener('resize', syncActiveSection);
+    new ResizeObserver(syncActiveSection).observe(document.querySelector('main'));
 
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
-
-    pageSections.forEach(section => {
-        observer.observe(section);
-    });
-
-    // --- 3. ナビゲーションのアクティブ状態を更新するヘルパー関数 ---
     function updateActiveNavLinks(targetPage) {
-        // ヘッダーナビ
-        headerNavLinks.forEach(nl => {
-            if (nl.getAttribute('data-page') === targetPage) {
-                nl.classList.add('active');
-            } else {
-                nl.classList.remove('active');
-            }
-        });
-        // モバイルナビ
-        mobileNavLinks.forEach(nl => {
-            if (nl.getAttribute('data-page') === targetPage) {
-                nl.classList.add('active');
-            } else {
-                nl.classList.remove('active');
-            }
+        if (activePage === targetPage) return;
+        activePage = targetPage;
+        allNavLinks.forEach(link => {
+            const active = link.dataset.page === targetPage;
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
         });
     }
 
@@ -178,6 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function switchLanguage(lang) {
+        document.documentElement.lang = lang;
         const elements = document.querySelectorAll('[data-en][data-ja]');
         elements.forEach(element => {
             const text = element.getAttribute('data-' + lang);
@@ -296,7 +280,6 @@ function initializeImageSlideshow() {
         // 最初の画像のみ表示、残りは非表示
         img.style.opacity = index === 0 ? '1' : '0';
         img.style.zIndex = index === 0 ? '2' : '1';
-        img.style.transition = 'opacity 0.5s ease-in-out'; // フェードイン/アウトの追加
 
         img.addEventListener('error', function () {
             console.warn(`Failed to load image: ${imageSrc}`);

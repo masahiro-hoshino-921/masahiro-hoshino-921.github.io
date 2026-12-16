@@ -381,8 +381,8 @@ function generatePublicationsHTML() {
                     </div>
                     <div class="publication-content">
                         <div class="publication-main">
-                            <div class="publication-authors">${authors}</div>
                             <div class="publication-title">${entry.title || ''}</div>
+                            <div class="publication-authors">${authors}</div>
                             <div class="publication-journal">${journal}</div>
                         </div>
                         <div class="publication-buttons">
@@ -414,95 +414,23 @@ function openCitation(index) {
 
     // Create modal
     const modal = document.createElement('div');
-    modal.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(16, 47, 51, 0.58);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 1000;
-        backdrop-filter: blur(5px);
-        opacity: 0;
-        transition: opacity 0.2s ease;
-    `;
+    modal.className = 'dialog-overlay';
+    modal.style.opacity = '0';
 
     const modalContent = document.createElement('div');
-    modalContent.style.cssText = `
-        background: #fffdfa;
-        border-radius: 16px;
-        padding: 1.5rem;
-        max-width: 900px;
-        width: 92%;
-        max-height: 80vh;
-        overflow-y: auto;
-        box-shadow: 0 24px 64px rgba(16, 47, 51, 0.24);
-        position: relative;
-        border: 1px solid #d9d5cc;
-        transform: translateY(8px);
-        transition: transform 0.2s ease;
-    `;
-
+    modalContent.className = 'dialog-panel citation-panel';
     modalContent.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid #d9d5cc;">
-            <h2 style="color: #102f33; font-size: 1.4rem; margin: 0; font-family: 'Newsreader', 'Noto Serif JP', Georgia, serif; font-weight: 500; letter-spacing: -0.02em;">BibTeX</h2>
-            <button id="closeModal" style="
-                background: none;
-                border: none;
-                font-size: 1.25rem;
-                color: #9ca3af;
-                cursor: pointer;
-                padding: 0;
-                width: 28px;
-                height: 28px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: color 0.12s ease;
-                line-height: 1;
-            " onmouseover="this.style.color='#111827'" onmouseout="this.style.color='#9ca3af'">×</button>
+        <div class="dialog-header">
+            <h2>BibTeX</h2>
+            <button id="closeModal" aria-label="Close">×</button>
         </div>
-        <div style="background: #f5f2eb; border: 1px solid #d9d5cc; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 0.78rem; line-height: 1.5; overflow-x: auto; color: #536364;">
-            <pre id="bibtexContent" style="margin: 0; white-space: pre-wrap;">${bibtex}</pre>
-        </div>
-        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-            <button id="copyBtn" style="
-                background: #102f33;
-                color: #ffffff;
-                border: none;
-                padding: 0.4rem 1rem;
-                border-radius: 999px;
-                cursor: pointer;
-                font-size: 0.75rem;
-                font-weight: 600;
-                font-family: 'Manrope', 'Noto Sans JP', sans-serif;
-                transition: background 0.12s ease;
-                text-transform: uppercase;
-                letter-spacing: 0.8px;
-            " onmouseover="this.style.background='#2a5c61'" onmouseout="this.style.background='#102f33'">
-                Copy
-            </button>
-            <button id="downloadBtn" style="
-                background: transparent;
-                color: #536364;
-                border: 1px solid #d9d5cc;
-                padding: 0.4rem 1rem;
-                border-radius: 999px;
-                cursor: pointer;
-                font-size: 0.75rem;
-                font-weight: 600;
-                font-family: 'Manrope', 'Noto Sans JP', sans-serif;
-                transition: all 0.12s ease;
-                text-transform: uppercase;
-                letter-spacing: 0.8px;
-            " onmouseover="this.style.borderColor='#c75d3a';this.style.color='#a8492d'" onmouseout="this.style.borderColor='#d9d5cc';this.style.color='#536364'">
-                Download .bib
-            </button>
+        <pre id="bibtexContent"></pre>
+        <div class="dialog-actions">
+            <button id="copyBtn" class="pub-btn">Copy</button>
+            <button id="downloadBtn" class="pub-btn">Download .bib</button>
         </div>
     `;
+    modalContent.querySelector('#bibtexContent').textContent = bibtex;
 
     modal.appendChild(modalContent);
     document.body.appendChild(modal);
@@ -510,13 +438,11 @@ function openCitation(index) {
     // Animate in
     requestAnimationFrame(() => {
         modal.style.opacity = '1';
-        modalContent.style.transform = 'translateY(0)';
     });
 
     // Add event listeners
     const closeModal = () => {
         modal.style.opacity = '0';
-        modalContent.style.transform = 'translateY(8px)';
         setTimeout(() => {
             if (document.body.contains(modal)) {
                 document.body.removeChild(modal);
@@ -578,35 +504,16 @@ function openCitation(index) {
 // Notification function
 function showNotification(message) {
     const notification = document.createElement('div');
-    notification.style.cssText = `
-        position: fixed;
-        top: 16px;
-        right: 16px;
-        background: #102f33;
-        color: #ffffff;
-        padding: 10px 16px;
-        border-radius: 10px;
-        box-shadow: 0 8px 28px rgba(16, 47, 51, 0.24);
-        z-index: 1100;
-        font-size: 0.8rem;
-        font-weight: 500;
-        font-family: 'Manrope', 'Noto Sans JP', sans-serif;
-        letter-spacing: 0.02em;
-        transform: translateY(-8px);
-        opacity: 0;
-        transition: all 0.2s ease;
-    `;
+    notification.className = 'notification';
     notification.textContent = message;
 
     document.body.appendChild(notification);
 
     requestAnimationFrame(() => {
-        notification.style.transform = 'translateY(0)';
         notification.style.opacity = '1';
     });
 
     setTimeout(() => {
-        notification.style.transform = 'translateY(-8px)';
         notification.style.opacity = '0';
         setTimeout(() => {
             if (document.body.contains(notification)) {

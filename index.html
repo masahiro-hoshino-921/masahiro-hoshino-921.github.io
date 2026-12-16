@@ -17,18 +17,10 @@
     <meta name="theme-color" content="#102f33">
     <title>Masahiro Hoshino | 星野真宏</title>
     <link rel="icon" type="image/ico" href="images/favicon.ico">
-    <link href="https://unpkg.com/ress/dist/ress.min.css" rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Sans+JP:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@400;500;600&amp;display=swap"
-        rel="stylesheet">
-
-    <link rel="stylesheet" href="css/style.css?v=20260722-2">
-    <script src="js/navigation.js?v=20260722-2" defer></script>
-    <script src="js/publications.js?v=20260722-2" defer></script>
-    <script src="js/presentations.js?v=20260722-2" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261216">
+    <script src="js/navigation.js?v=20261216" defer></script>
+    <script src="js/publications.js?v=20261216" defer></script>
+    <script src="js/presentations.js?v=20261216" defer></script>
 </head>
 
 <body>
@@ -96,10 +88,10 @@
 
 
     <main>
-        <div class="container">
+        <div class="main-content">
             <section id="home" class="page-content active">
                 <div class="content-section intro-section">
-                    <div class="about-grid">
+                    <div class="container about-grid">
                         <div class="about-copy">
                             <div class="section-header">
                                 <h2 class="section-title" data-en="About Me" data-ja="自己紹介">About Me</h2>
@@ -109,12 +101,15 @@
                                     data-ja="東京大学 理学系研究科 物理学専攻の大学院生です。量子多体系の情報理論的側面を研究しています。">Welcome to my website! I am a graduate student exploring informational aspects of quantum many-body systems.
                                 </p>
 
-                                <p data-en="Keywords: conformal field theory, entanglement, quantum magic"
-                                    data-ja="キーワード: 共形場理論、エンタングルメント、マジック">Keywords: conformal field theory, entanglement, quantum magic</p>
-
                                 <p data-en="I belong to the Ashida group." data-ja="東京大学理学系研究科の蘆田研究室に所属しています。">I belong to the Ashida group.</p>
 
                                 <p data-en="I am a geek for coffee and red pandas." data-ja="趣味はレッサーパンダと飲み物です。">I am a geek for coffee and red pandas.</p>
+
+                                <p class="keywords">
+                                    <strong data-en="Keywords:" data-ja="キーワード:">Keywords:</strong>
+                                    <span data-en="conformal field theory, entanglement, quantum magic"
+                                        data-ja="共形場理論、エンタングルメント、マジック">conformal field theory, entanglement, quantum magic</span>
+                                </p>
                             </div>
                         </div>
                         <div class="profile-photo" role="button" tabindex="0" aria-label="Show the next red panda photo">
@@ -126,7 +121,7 @@
                     </div>
                 </div>
 
-                <div class="content-section">
+                <div class="container content-section">
                     <div class="section-header">
                         <h2 class="section-title" data-en="News" data-ja="ニュース">News</h2>
                     </div>
@@ -209,7 +204,7 @@
                     </div>
                 </div>
 
-                <div class="section-container">
+                <div class="container section-container">
                     <div class="content-section">
                         <div class="section-header">
                             <h2 class="section-title" data-en="Contact" data-ja="連絡先">Contact</h2>
@@ -279,7 +274,7 @@
                 </div>
             </section>
 
-            <section id="publication" class="page-content">
+            <section id="publication" class="container page-content">
                 <div class="content-section">
                     <div class="section-header">
                         <h2 class="section-title" data-en="Publications" data-ja="論文">Publications</h2>
@@ -291,7 +286,7 @@
                 </div>
             </section>
 
-            <section id="presentation" class="page-content">
+            <section id="presentation" class="container page-content">
                 <div class="content-section">
                     <div class="section-header">
                         <h2 class="section-title" data-en="Presentations" data-ja="発表">Presentations</h2>
@@ -303,7 +298,7 @@
                 </div>
             </section>
 
-            <section id="cv" class="page-content">
+            <section id="cv" class="container page-content">
                 <div class="content-section">
                     <div class="section-header">
                         <h2 class="section-title" data-en="Curriculum Vitae" data-ja="経歴">Curriculum Vitae</h2>
@@ -337,12 +332,12 @@
                                         data-ja="東京大学 理学部 物理学科">B.Sc in Physics, School of Science, The University of Tokyo</div>
                                 </div>
 
-                                <div class="cv-item">
+                                <div class="cv-item ja-only">
                                     <div class="cv-date" data-en=" " data-ja="2020年4月1日 - 2022年3月31日"> </div>
                                     <div class="cv-text" data-en=" " data-ja="東京大学 教養学部 前期課程 理科1類"> </div>
                                 </div>
 
-                                <div class="cv-item">
+                                <div class="cv-item ja-only">
                                     <div class="cv-date" data-en=" " data-ja="2001年9月"> </div>
                                     <div class="cv-text" data-en=" " data-ja="愛知県生まれ"> </div>
                                 </div>

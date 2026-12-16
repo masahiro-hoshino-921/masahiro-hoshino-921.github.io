@@ -8,9 +8,9 @@ const presentationsData = [
         authors: "Masahiro Hoshino, Masaki Oshikawa, Ryota Matsuda, Yuto Ashida",
         venue: "Tensor Network States: Algorithms and Applications (TNSAA) workshop 2026",
         location: "RIKEN Center for Computational Science (R-CCS), Kobe, Japan",
-        date: "2025-12-17",
+        date: "2026-12-17",
         format: "oral",
-        status: "Upcoming",
+        status: "completed",
         abstract: "Along with entanglement, which governs the efficiency of tensor-network simulations, nonstabilizerness (magic) and non-Gaussianity are crucial resources for achieving quantum computational advantage, quantifying how far a quantum state lies from classically simulable stabilizer and Gaussian states. The stabilizer Rényi entropy (SRE) has emerged as a computationally tractable measure of nonstabilizerness, and numerical studies have revealed its universal behavior in critical quantum spin chains. In this talk, I will first explain the origin of this universality using boundary conformal field theory: the SRE contains a universal constant term linked to the g-factor of the boundary condition imposed by Bell-state measurements. I will then introduce the magic Rényi entropy (MRE), which extends this framework to non-Gaussianity in bosonic and fermionic systems on an equal footing with spins. In fermionic systems, non-Gaussianity can either continuously shift the universal term or drive a boundary transition via bulk-induced boundary renormalization-group flows, as demonstrated for Tomonaga–Luttinger liquids. I will also present a universal upper bound and a phase transition in many-body fermionic non-Gaussianity. Finally, I will introduce an efficient sampling method for evaluating the MRE from matrix product states.",
         slides: "",
         video: "",
@@ -386,41 +386,22 @@ function getPresentationTypeIcon(type) {
     return icons[type] || icons.internationalconference;
 }
 
-// Get presentation type label with color
 function getPresentationTypeLabel(type) {
-    const types = {
-        internationalconference: { label: 'International Conference', color: '#8B5CF6' },
-        domesticconference: { label: 'Domestic Conference', color: '#16A085' },
-        seminar: { label: 'Seminar', color: '#17A2B8' },
-        workshop: { label: 'Workshop', color: '#F39C12' },
-        invited: { label: 'Invited Talk', color: '#6B7280' }
+    const labels = {
+        internationalconference: 'International Conference',
+        domesticconference: 'Domestic Conference',
+        seminar: 'Seminar',
+        workshop: 'Workshop',
+        invited: 'Invited Talk'
     };
 
-    return types[type] || types.internationalconference;
+    return labels[type] || labels.internationalconference;
 }
 
-// Get status badge
 function getStatusBadge(status) {
-    const statuses = {
-        upcoming: { label: 'Upcoming', color: '#4A90E2', bg: 'rgba(74, 144, 226, 0.1)' },
-        completed: { label: 'Completed', color: '#718096', bg: 'rgba(113, 128, 150, 0.1)' }
-    };
-
-    const statusInfo = statuses[status] || statuses.completed;
-
-    return `<span style="
-        display: inline-block;
-        padding: 1px 5px;
-        font-size: 0.58rem;
-        font-weight: 600;
-        color: ${statusInfo.color};
-        background: ${statusInfo.bg};
-        border-radius: 2px;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-        margin-left: 0.4rem;
-        line-height: 1.5;
-    ">${statusInfo.label}</span>`;
+    return status === 'upcoming'
+        ? '<span class="status-badge status-upcoming">Upcoming</span>'
+        : '<span class="status-badge">Completed</span>';
 }
 
 // Detect if a presentation is in Japanese (by checking title and venue for Japanese characters)
@@ -488,376 +469,52 @@ function filterAndSortPresentations() {
 // Generate filter and sort controls
 function generateControlsHTML() {
     return `
-        <div class="presentations-controls" style="
-            background: white;
-            border-radius: 16px;
-            padding: 1.5rem; 
-            margin-bottom: 2rem;
-            box-shadow: 0 4px 24px rgba(74, 144, 226, 0.08);
-            border: 1px solid rgba(74, 144, 226, 0.06);
-        ">
-            <div style="
-                display: grid;
-                grid-template-columns: auto 1fr auto;
-                gap: 1.5rem; 
-                align-items: start;
-            " class="controls-desktop">
-                <div style="min-width: 200px;">
-                    <label style="
-                        display: block;
-                        font-size: 0.75rem; 
-                        font-weight: 600;
-                        color: #4A90E2;
-                        text-transform: uppercase;
-                        letter-spacing: 1px;
-                        margin-bottom: 0.4rem; 
-                    ">Sort by</label>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <select id="sortField" style="
-                            flex: 1;
-                            padding: 0.5rem 0.7rem; 
-                            border: 2px solid #E2E8F0;
-                            border-radius: 10px;
-                            background: white;
-                            color: #4A5568;
-                            font-size: 0.8rem; 
-                            font-weight: 500;
-                            transition: all 0.3s ease;
-                            cursor: pointer;
-                        ">
+        <div class="presentations-controls">
+            <div class="controls-desktop">
+                <div>
+                    <label for="sortField">Sort by</label>
+                    <div class="sort-controls">
+                        <select id="sortField">
                             <option value="date">Date</option>
                             <option value="type">Type</option>
                             <option value="status">Status</option>
                             <option value="title">Title</option>
                         </select>
-                        <button id="sortOrder" style="
-                            padding: 0.5rem; 
-                            border: 2px solid #4A90E2;
-                            border-radius: 10px;
-                            background: white;
-                            color: #4A90E2;
-                            cursor: pointer;
-                            transition: all 0.3s ease;
-                            font-weight: 500;
-                            min-width: 40px; 
-                            font-size: 0.9rem;
-                        " title="Toggle sort order">
+                        <button id="sortOrder" title="Toggle sort order" aria-label="Toggle sort order">
                             ${currentSort.order === 'desc' ? '↓' : '↑'}
                         </button>
                     </div>
                 </div>
-
-                <div style="
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-                    gap: 1.2rem;
-                ">
-                    <div>
-                        <label style="
-                            display: block;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            color: #4A90E2;
-                            text-transform: uppercase;
-                            letter-spacing: 1px;
-                            margin-bottom: 0.4rem; 
-                        ">Type</label>
-                        <select id="filterType" style="
-                            width: 100%;
-                            padding: 0.5rem 0.7rem; 
-                            border: 2px solid #E2E8F0;
-                            border-radius: 10px;
-                            background: white;
-                            color: #4A5568;
-                            font-size: 0.8rem; 
-                            font-weight: 500;
-                            transition: all 0.3s ease;
-                            cursor: pointer;
-                        ">
-                            <option value="all">All Types</option>
-                            <option value="internationalconference">International</option>
-                            <option value="domesticconference">Domestic</option>
-                            <option value="seminar">Seminar</option>
-                            <option value="workshop">Workshop</option>
-                            <option value="invited">Invited</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label style="
-                            display: block;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            color: #4A90E2;
-                            text-transform: uppercase;
-                            letter-spacing: 1px;
-                            margin-bottom: 0.4rem; 
-                        ">Status</label>
-                        <select id="filterStatus" style="
-                            width: 100%;
-                            padding: 0.5rem 0.7rem; 
-                            border: 2px solid #E2E8F0;
-                            border-radius: 10px;
-                            background: white;
-                            color: #4A5568;
-                            font-size: 0.8rem; 
-                            font-weight: 500;
-                            transition: all 0.3s ease;
-                            cursor: pointer;
-                        ">
-                            <option value="all">All Status</option>
-                            <option value="upcoming">Upcoming</option>
-                            <option value="completed">Completed</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label style="
-                            display: block;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            color: #4A90E2;
-                            text-transform: uppercase;
-                            letter-spacing: 1px;
-                            margin-bottom: 0.4rem; 
-                        ">Format</label>
-                        <select id="filterFormat" style="
-                            width: 100%;
-                            padding: 0.5rem 0.7rem; 
-                            border: 2px solid #E2E8F0;
-                            border-radius: 10px;
-                            background: white;
-                            color: #4A5568;
-                            font-size: 0.8rem; 
-                            font-weight: 500;
-                            transition: all 0.3s ease;
-                            cursor: pointer;
-                        ">
-                            <option value="all">All Formats</option>
-                            <option value="oral">Oral</option>
-                            <option value="poster">Poster</option>
-                        </select>
-                    </div>
+                <div>
+                    <label for="filterType">Type</label>
+                    <select id="filterType">
+                        <option value="all">All Types</option>
+                        <option value="internationalconference">International</option>
+                        <option value="domesticconference">Domestic</option>
+                        <option value="seminar">Seminar</option>
+                        <option value="workshop">Workshop</option>
+                        <option value="invited">Invited</option>
+                    </select>
                 </div>
-
-                <div style="min-width: 120px;">
-                    <label style="
-                        display: block;
-                        font-size: 0.75rem; 
-                        font-weight: 600;
-                        color: transparent;
-                        margin-bottom: 0.4rem; 
-                    ">Reset</label>
-                    <button id="resetFilters" style="
-                        width: 100%;
-                        padding: 0.5rem 0.8rem; 
-                        background: linear-gradient(135deg, #4A90E2 0%, #6B73FF 100%);
-                        color: white;
-                        border: none;
-                        border-radius: 10px;
-                        font-size: 0.75rem; 
-                        font-weight: 600;
-                        text-transform: uppercase;
-                        letter-spacing: 0.5px;
-                        cursor: pointer;
-                        transition: all 0.3s ease;
-                    ">
-                        Reset
-                    </button>
+                <div>
+                    <label for="filterStatus">Status</label>
+                    <select id="filterStatus">
+                        <option value="all">All Status</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="completed">Completed</option>
+                    </select>
                 </div>
+                <div>
+                    <label for="filterFormat">Format</label>
+                    <select id="filterFormat">
+                        <option value="all">All Formats</option>
+                        <option value="oral">Oral</option>
+                        <option value="poster">Poster</option>
+                    </select>
+                </div>
+                <button id="resetFilters">Reset</button>
             </div>
-
-            <div style="display: none;" class="controls-mobile">
-                <div style="
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    gap: 1rem;
-                    margin-bottom: 1rem;
-                ">
-                    <div>
-                        <label style="
-                            display: block;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            color: #4A90E2;
-                            text-transform: uppercase;
-                            letter-spacing: 1px;
-                            margin-bottom: 0.4rem; 
-                        ">Sort</label>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <select id="sortField-mobile" style="
-                                flex: 1;
-                                padding: 0.5rem 0.7rem; 
-                                border: 2px solid #E2E8F0;
-                                border-radius: 10px;
-                                background: white;
-                                color: #4A5568;
-                                font-size: 0.8rem; 
-                                font-weight: 500;
-                                transition: all 0.3s ease;
-                                cursor: pointer;
-                            ">
-                                <option value="date">Date</option>
-                                <option value="type">Type</option>
-                                <option value="status">Status</option>
-                                <option value="title">Title</option>
-                            </select>
-                            <button id="sortOrder-mobile" style="
-                                padding: 0.5rem; 
-                                border: 2px solid #4A90E2;
-                                border-radius: 10px;
-                                background: white;
-                                color: #4A90E2;
-                                cursor: pointer;
-                                transition: all 0.3s ease;
-                                font-weight: 500;
-                                min-width: 40px; 
-                            " title="Toggle sort order">
-                                ${currentSort.order === 'desc' ? '↓' : '↑'}
-                            </button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label style="
-                            display: block;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            color: transparent;
-                            margin-bottom: 0.4rem; 
-                        ">Reset</label>
-                        <button id="resetFilters-mobile" style="
-                            width: 100%;
-                            padding: 0.5rem 0.8rem; 
-                            background: linear-gradient(135deg, #4A90E2 0%, #6B73FF 100%);
-                            color: white;
-                            border: none;
-                            border-radius: 10px;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            text-transform: uppercase;
-                            letter-spacing: 0.5px;
-                            cursor: pointer;
-                            transition: all 0.3s ease;
-                        ">
-                            Reset
-                        </button>
-                    </div>
-                </div>
-
-                <div style="
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-                    gap: 1rem;
-                ">
-                    <div>
-                        <label style="
-                            display: block;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            color: #4A90E2;
-                            text-transform: uppercase;
-                            letter-spacing: 1px;
-                            margin-bottom: 0.4rem; 
-                        ">Type</label>
-                        <select id="filterType-mobile" style="
-                            width: 100%;
-                            padding: 0.5rem 0.7rem; 
-                            border: 2px solid #E2E8F0;
-                            border-radius: 10px;
-                            background: white;
-                            color: #4A5568;
-                            font-size: 0.8rem; 
-                            font-weight: 500;
-                            transition: all 0.3s ease;
-                            cursor: pointer;
-                        ">
-                            <option value="all">All Types</option>
-                            <option value="internationalconference">International</option>
-                            <option value="domesticconference">Domestic</option>
-                            <option value="seminar">Seminar</option>
-                            <option value="workshop">Workshop</option>
-                            <option value="invited">Invited</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label style="
-                            display: block;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            color: #4A90E2;
-                            text-transform: uppercase;
-                            letter-spacing: 1px;
-                            margin-bottom: 0.4rem; 
-                        ">Status</label>
-                        <select id="filterStatus-mobile" style="
-                            width: 100%;
-                            padding: 0.5rem 0.7rem; 
-                            border: 2px solid #E2E8F0;
-                            border-radius: 10px;
-                            background: white;
-                            color: #4A5568;
-                            font-size: 0.8rem; 
-                            font-weight: 500;
-                            transition: all 0.3s ease;
-                            cursor: pointer;
-                        ">
-                            <option value="all">All Status</option>
-                            <option value="upcoming">Upcoming</option>
-                            <option value="completed">Completed</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label style="
-                            display: block;
-                            font-size: 0.75rem; 
-                            font-weight: 600;
-                            color: #4A90E2;
-                            text-transform: uppercase;
-                            letter-spacing: 1px;
-                            margin-bottom: 0.4rem; 
-                        ">Format</label>
-                        <select id="filterFormat-mobile" style="
-                            width: 100%;
-                            padding: 0.5rem 0.7rem; 
-                            border: 2px solid #E2E8F0;
-                            border-radius: 10px;
-                            background: white;
-                            color: #4A5568;
-                            font-size: 0.8rem; 
-                            font-weight: 500;
-                            transition: all 0.3s ease;
-                            cursor: pointer;
-                        ">
-                            <option value="all">All Formats</option>
-                            <option value="oral">Oral</option>
-                            <option value="poster">Poster</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div id="resultsCounter" style="
-                margin-top: 1rem; 
-                padding-top: 1rem; 
-                border-top: 1px solid #E2E8F0;
-                font-size: 0.85rem; 
-                color: #718096;
-                text-align: center;
-            "></div>
-
-            <style>
-                @media (max-width: 768px) {
-                    .controls-desktop { display: none !important; }
-                    .controls-mobile { display: block !important; }
-                }
-                @media (min-width: 769px) {
-                    .controls-desktop { display: grid !important; }
-                    .controls-mobile { display: none !important; }
-                }
-            </style>
+            <div id="resultsCounter"></div>
         </div>
     `;
 }
@@ -884,7 +541,7 @@ function generatePresentationsHTML() {
             const authors = formatPresentationAuthors(presentation.authors);
             const formattedDate = formatPresentationDate(presentation.date);
             const typeIcon = getPresentationTypeIcon(presentation.type);
-            const typeInfo = getPresentationTypeLabel(presentation.type);
+            const typeLabel = getPresentationTypeLabel(presentation.type);
             const statusBadge = getStatusBadge(presentation.status);
 
             // Find original index for abstract modal
@@ -930,19 +587,19 @@ function generatePresentationsHTML() {
                     </div>
                     <div class="publication-content">
                         <div class="publication-main">
-                            <div class="presentation-header" style="display: flex; align-items: center; margin-bottom: 0.2rem;">
+                            <div class="presentation-header">
                                 <span class="presentation-type">
-                                    ${typeInfo.label}
+                                    ${typeLabel}
                                 </span>
                                 ${statusBadge}
                             </div>
-                            <div class="publication-title" style="margin: 0 0 0.15rem 0; line-height: 1.3;">${presentation.title}</div>
-                            <div class="publication-authors" style="margin-bottom: 0.1rem; font-size: 0.8rem;">${authors}</div>
-                            <div class="presentation-details" style="color: #718096; font-size: 0.75rem; line-height: 1.45;">
+                            <div class="publication-title">${presentation.title}</div>
+                            <div class="publication-authors">${authors}</div>
+                            <div class="presentation-details">
                                 ${presentation.venue}${presentation.location ? `, ${presentation.location}` : ''} · ${formattedDate}${presentation.format ? ` · ${presentation.format.charAt(0).toUpperCase() + presentation.format.slice(1)}` : ''}
                             </div>
                         </div>
-                        ${buttonsHtml ? `<div class="publication-buttons" style="margin-top: 0.5rem;">${buttonsHtml}</div>` : ''}
+                        ${buttonsHtml ? `<div class="publication-buttons">${buttonsHtml}</div>` : ''}
                     </div>
                 </div>
             `;
@@ -983,189 +640,56 @@ function updateResultsCounter(count) {
 
 // Add event listeners for controls
 function addControlEventListeners() {
-    // Helper function to add listeners to both desktop and mobile elements
-    function addListenersToBoth(desktopId, mobileId, eventType, handler) {
-        const desktopElement = document.getElementById(desktopId);
-        const mobileElement = document.getElementById(mobileId);
-
-        if (desktopElement) {
-            desktopElement.addEventListener(eventType, handler);
-        }
-        if (mobileElement) {
-            mobileElement.addEventListener(eventType, handler);
-        }
+    function bindSelect(id, state, key) {
+        const select = document.getElementById(id);
+        select.value = state[key];
+        select.addEventListener('change', () => {
+            state[key] = select.value;
+            generatePresentationsHTML();
+        });
     }
 
-    // Helper function to set values for both desktop and mobile elements
-    function setValueForBoth(desktopId, mobileId, value) {
-        const desktopElement = document.getElementById(desktopId);
-        const mobileElement = document.getElementById(mobileId);
+    bindSelect('sortField', currentSort, 'field');
+    bindSelect('filterType', currentFilters, 'type');
+    bindSelect('filterStatus', currentFilters, 'status');
+    bindSelect('filterFormat', currentFilters, 'format');
 
-        if (desktopElement) {
-            desktopElement.value = value;
-        }
-        if (mobileElement) {
-            mobileElement.value = value;
-        }
-    }
-
-    // Sort field change
-    setValueForBoth('sortField', 'sortField-mobile', currentSort.field);
-    addListenersToBoth('sortField', 'sortField-mobile', 'change', (e) => {
-        currentSort.field = e.target.value;
-        generatePresentationsHTML();
-    });
-
-    // Sort order toggle
-    addListenersToBoth('sortOrder', 'sortOrder-mobile', 'click', () => {
+    document.getElementById('sortOrder').addEventListener('click', () => {
         currentSort.order = currentSort.order === 'desc' ? 'asc' : 'desc';
         generatePresentationsHTML();
     });
 
-    // Filter type
-    setValueForBoth('filterType', 'filterType-mobile', currentFilters.type);
-    addListenersToBoth('filterType', 'filterType-mobile', 'change', (e) => {
-        currentFilters.type = e.target.value;
-        generatePresentationsHTML();
-    });
-
-    // Filter status
-    setValueForBoth('filterStatus', 'filterStatus-mobile', currentFilters.status);
-    addListenersToBoth('filterStatus', 'filterStatus-mobile', 'change', (e) => {
-        currentFilters.status = e.target.value;
-        generatePresentationsHTML();
-    });
-
-    // Filter format
-    setValueForBoth('filterFormat', 'filterFormat-mobile', currentFilters.format);
-    addListenersToBoth('filterFormat', 'filterFormat-mobile', 'change', (e) => {
-        currentFilters.format = e.target.value;
-        generatePresentationsHTML();
-    });
-
-    // Reset filters
-    addListenersToBoth('resetFilters', 'resetFilters-mobile', 'click', () => {
+    document.getElementById('resetFilters').addEventListener('click', () => {
         currentFilters = { type: 'all', status: 'all', format: 'all' };
         currentSort = { field: 'date', order: 'desc' };
         generatePresentationsHTML();
     });
-
-    // Add hover effects for select elements
-    const selects = document.querySelectorAll('select');
-    selects.forEach(select => {
-        select.addEventListener('mouseenter', () => {
-            select.style.borderColor = '#4A90E2';
-        });
-        select.addEventListener('mouseleave', () => {
-            select.style.borderColor = '#E2E8F0';
-        });
-        select.addEventListener('focus', () => {
-            select.style.borderColor = '#4A90E2';
-            select.style.boxShadow = '0 0 0 3px rgba(74, 144, 226, 0.1)';
-        });
-        select.addEventListener('blur', () => {
-            select.style.borderColor = '#E2E8F0';
-            select.style.boxShadow = 'none';
-        });
-    });
-
-    // Add hover effects for buttons
-    const buttons = document.querySelectorAll('button');
-    buttons.forEach(button => {
-        if (button.id === 'sortOrder' || button.id === 'sortOrder-mobile') {
-            button.addEventListener('mouseenter', () => {
-                button.style.backgroundColor = '#4A90E2';
-                button.style.color = 'white';
-            });
-            button.addEventListener('mouseleave', () => {
-                button.style.backgroundColor = 'white';
-                button.style.color = '#4A90E2';
-            });
-        } else if (button.id === 'resetFilters' || button.id === 'resetFilters-mobile') {
-            button.addEventListener('mouseenter', () => {
-                button.style.transform = 'translateY(-2px)';
-                button.style.boxShadow = '0 6px 16px rgba(74, 144, 226, 0.25)';
-            });
-            button.addEventListener('mouseleave', () => {
-                button.style.transform = 'translateY(0)';
-                button.style.boxShadow = 'none';
-            });
-        }
-    });
 }
 
-// Open abstract modal (unchanged)
+// Open abstract modal
 function openAbstract(index) {
     const presentation = presentationsData[index];
 
     // Create modal
     const modal = document.createElement('div');
-    modal.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(16, 47, 51, 0.58);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 1000;
-        backdrop-filter: blur(3px);
-    `;
+    modal.className = 'dialog-overlay';
+    modal.style.opacity = '0';
 
     const modalContent = document.createElement('div');
-    modalContent.style.cssText = `
-        background: #fffdfa;
-        border-radius: 16px;
-        padding: 2rem;
-        max-width: 700px;
-        width: 90%;
-        max-height: 80vh;
-        overflow-y: auto;
-        box-shadow: 0 24px 64px rgba(16, 47, 51, 0.24);
-        position: relative;
-    `;
-
-    const typeInfo = getPresentationTypeLabel(presentation.type);
-
+    modalContent.className = 'dialog-panel';
     modalContent.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+        <div class="dialog-header">
             <div>
-                <div style="color: ${typeInfo.color}; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
-                    ${typeInfo.label} Abstract
-                </div>
-                <h2 style="color: #102f33; font-size: 1.5rem; margin: 0; line-height: 1.35; font-family: 'Newsreader', 'Noto Serif JP', Georgia, serif; font-weight: 500;">${presentation.title}</h2>
+                <div class="presentation-type">${getPresentationTypeLabel(presentation.type)} Abstract</div>
+                <h2>${presentation.title}</h2>
             </div>
-            <button id="closeModal" style="
-                background: none;
-                border: none;
-                font-size: 1.5rem;
-                color: #A0AEC0;
-                cursor: pointer;
-                padding: 0.5rem;
-                border-radius: 50%;
-                width: 40px;
-                height: 40px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: all 0.3s ease;
-                flex-shrink: 0;
-                margin-left: 1rem;
-            " onmouseover="this.style.background='#f5f2eb'; this.style.color='#536364';" onmouseout="this.style.background='none'; this.style.color='#A0AEC0';">×</button>
+            <button id="closeModal" aria-label="Close">×</button>
         </div>
-        <div style="margin-bottom: 1.5rem;">
-            <div style="color: #778483; font-size: 0.9rem; margin-bottom: 0.5rem;">
-                ${presentation.venue} ${presentation.location ? `, ${presentation.location}` : ''}
-            </div>
-            <div style="color: #778483; font-size: 0.9rem;">
-                ${formatPresentationDate(presentation.date)}
-            </div>
+        <div class="abstract-details">
+            <div>${presentation.venue}${presentation.location ? `, ${presentation.location}` : ''}</div>
+            <div>${formatPresentationDate(presentation.date)}</div>
         </div>
-        <div style="background: #f5f2eb; border: 1px solid #e6e0d4; border-radius: 12px; padding: 1.5rem; line-height: 1.7; color: #536364;">
-            ${presentation.abstract}
-        </div>
+        <div>${presentation.abstract}</div>
     `;
 
     modal.appendChild(modalContent);
@@ -1187,14 +711,9 @@ function openAbstract(index) {
         if (e.target === modal) closeModal();
     });
 
-    // Animate modal in
-    modal.style.opacity = '0';
-    modal.style.transform = 'scale(0.9)';
-    setTimeout(() => {
-        modal.style.transition = 'all 0.3s ease';
+    requestAnimationFrame(() => {
         modal.style.opacity = '1';
-        modal.style.transform = 'scale(1)';
-    }, 10);
+    });
 }
 
 // Initialize presentations when this script loads
