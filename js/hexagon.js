@@ -1,6 +1,15 @@
 // Paste Hexagon Math BibTeX entries inside this template, with one entry per block.
 // To update a preprint to a new version, replace its existing entry with the new export.
 const hexagonBibTeX = String.raw`
+@misc{hexagon:2612.04834v1,
+  title={Exponential violation of multiplicativity for fermionic Gaussian extent},
+  author={{Masahiro Hoshino}},
+  key={hexagon:2612.04834v1},
+  howpublished={Hexagon preprint hexagon:2612.04834v1},
+  year={2026},
+  note={Contributor credit: Masahiro Hoshino. Text origin: Primarily AI-generated. Some parts of this contribution, but not all, have been checked and understood by a human. Declared AI tools: Anthropic Claude Opus 5.5; OpenAI ChatGPT 6.3},
+  url={https://hexagonmath.org/2612.04834v1}
+},
 @misc{hexagon:2612.04682v1,
   title={Stabilizer Rényi entropies are magic monotones only at integer orders},
   author={{Masahiro Hoshino}},
