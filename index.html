@@ -17,10 +17,11 @@
     <meta name="theme-color" content="#102f33">
     <title>Masahiro Hoshino | 星野真宏</title>
     <link rel="icon" type="image/ico" href="images/favicon.ico">
-    <link rel="stylesheet" href="css/style.css?v=20261216">
+    <link rel="stylesheet" href="css/style.css?v=20261220-2">
     <script src="js/navigation.js?v=20261216" defer></script>
-    <script src="js/publications.js?v=20261216" defer></script>
+    <script src="js/publications.js?v=20261220" defer></script>
     <script src="js/presentations.js?v=20261216" defer></script>
+    <script src="js/hexagon.js?v=20261220-3" defer></script>
 </head>
 
 <body>
@@ -47,6 +48,9 @@
                             <li class="nav-item">
                                 <a href="#presentation" class="nav-link" data-page="presentation" data-en="Presentation"
                                     data-ja="発表">Presentation</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#hexagon" class="nav-link" data-page="hexagon">Hexagon</a>
                             </li>
                             <li class="nav-item">
                                 <a href="#cv" class="nav-link" data-page="cv" data-en="CV" data-ja="経歴">CV</a>
@@ -80,6 +84,7 @@
                             data-ja="論文">Publication</a></li>
                     <li><a href="#presentation" class="mobile-nav-link" data-page="presentation" data-en="Presentation"
                             data-ja="発表">Presentation</a></li>
+                    <li><a href="#hexagon" class="mobile-nav-link" data-page="hexagon">Hexagon</a></li>
                     <li><a href="#cv" class="mobile-nav-link" data-page="cv" data-en="CV" data-ja="経歴">CV</a></li>
                 </ul>
             </div>
@@ -126,6 +131,14 @@
                         <h2 class="section-title" data-en="News" data-ja="ニュース">News</h2>
                     </div>
                     <div class="section-content scroll-box">
+                        <div class="news-item">
+                            <div class="news-date" data-en="12/20/2026" data-ja="2026年12月20日">12/20/2026</div>
+                            <div class="news-text"
+                                data-en="I posted the AI-generated preprint <a href='https://hexagonmath.org/2612.04682v1' target='_blank' rel='noopener'>Stabilizer Rényi entropies are magic monotones only at integer orders</a> on Hexagon Math."
+                                data-ja="AI 生成プレプリント<a href='https://hexagonmath.org/2612.04682v1' target='_blank' rel='noopener'>「Stabilizer Rényi entropies are magic monotones only at integer orders」</a>を Hexagon Math に投稿しました。">
+                                I posted the AI-generated preprint <a href="https://hexagonmath.org/2612.04682v1" target="_blank" rel="noopener">Stabilizer Rényi entropies are magic monotones only at integer orders</a> on Hexagon Math.
+                            </div>
+                        </div>
                         <div class="news-item">
                             <div class="news-date" data-en="10/2/2026" data-ja="2026年10月2日">10/2/2026</div>
                             <div class="news-text"
@@ -296,6 +309,37 @@
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <section id="hexagon" class="container page-content" aria-labelledby="hexagon-title">
+                <div class="section-header">
+                    <h2 id="hexagon-title" class="section-title" data-en="AI-Generated Preprints"
+                        data-ja="AI 生成プレプリント">AI-Generated Preprints</h2>
+                </div>
+                <ul id="hexagon-list" class="hexagon-list" role="list"></ul>
+                <p id="hexagon-status" class="publication-journal" role="status" hidden
+                    data-en="No Hexagon Math preprints to display."
+                    data-ja="表示できる Hexagon Math のプレプリントがありません。">No Hexagon Math preprints to display.</p>
+
+                <template id="hexagon-entry">
+                    <li class="publication-item">
+                        <span class="publication-icon hexagon-icon" aria-hidden="true">⬡</span>
+                        <div class="publication-content">
+                            <div class="publication-main">
+                                <h3 class="publication-title" lang="en"></h3>
+                                <p class="publication-authors">
+                                    <span class="hexagon-credit" data-en="Contributor credit" data-ja="貢献者">Contributor credit</span>
+                                    <strong></strong>
+                                </p>
+                                <p class="publication-journal"></p>
+                            </div>
+                            <div class="publication-buttons">
+                                <a class="pub-btn" target="_blank" rel="noopener">Hexagon Math ↗</a>
+                                <button type="button" class="pub-btn" data-en="Cite" data-ja="引用">Cite</button>
+                            </div>
+                        </div>
+                    </li>
+                </template>
             </section>
 
             <section id="cv" class="container page-content">

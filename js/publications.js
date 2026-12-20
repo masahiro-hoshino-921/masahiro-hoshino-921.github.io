@@ -191,36 +191,42 @@ function convertLatexToUnicode(text) {
     return result;
 }
 
-// BibTeX parser
+function findBibTeXClosingBrace(source, openingIndex) {
+    let depth = 1;
+    for (let index = openingIndex + 1; index < source.length; index += 1) {
+        const character = source[index];
+        if (character === '\\') {
+            index += 1;
+        } else if (character === '{') {
+            depth += 1;
+        } else if (character === '}') {
+            depth -= 1;
+            if (depth === 0) return index;
+        }
+    }
+    return -1;
+}
+
+// Parse the braced fields used by the publication and Hexagon Math entries.
 function parseBibTeX(bibtexString) {
     const entry = {};
 
-    try {
-        // Extract entry type and key
-        const typeMatch = bibtexString.match(/@(\w+)\{([^,]+),/);
-        if (typeMatch) {
-            entry.type = typeMatch[1];
-            entry.key = typeMatch[2];
-        }
+    const header = bibtexString.match(/^\s*@(\w+)\s*\{\s*([^,\s]+)\s*,/);
+    if (!header) return entry;
+    entry.type = header[1].toLowerCase();
+    entry.key = header[2];
 
-        // Extract fields - improved regex to handle nested braces better
-        const fieldRegex = /(\w+)\s*=\s*\{([^{}]*(?:\{[^}]*\}[^{}]*)*)\}/g;
-        let match;
+    const fieldStart = /(\w+)\s*=\s*\{/g;
+    fieldStart.lastIndex = header[0].length;
+    let match;
+    while ((match = fieldStart.exec(bibtexString)) !== null) {
+        const start = fieldStart.lastIndex;
+        const end = findBibTeXClosingBrace(bibtexString, start - 1);
+        if (end < 0) break;
 
-        while ((match = fieldRegex.exec(bibtexString)) !== null) {
-            const fieldName = match[1].toLowerCase();
-            let fieldValue = match[2].trim();
-
-            // Clean up field value
-            fieldValue = fieldValue.replace(/\s+/g, ' ').trim();
-
-            // Convert LaTeX strings to Unicode
-            fieldValue = convertLatexToUnicode(fieldValue);
-
-            entry[fieldName] = fieldValue;
-        }
-    } catch (error) {
-        console.warn('Error parsing BibTeX entry:', error);
+        const value = bibtexString.slice(start, end).replace(/\s+/g, ' ').trim();
+        entry[match[1].toLowerCase()] = convertLatexToUnicode(value);
+        fieldStart.lastIndex = end + 1;
     }
 
     return entry;
@@ -408,97 +414,73 @@ function getCitationBibTeX(bibtexString) {
         .replace(/,(\s*\n\})$/, '$1');
 }
 
-// Citation function - shows citation-ready BibTeX
 function openCitation(index) {
-    const bibtex = getCitationBibTeX(publicationsDataBibTeX[index]);
+    showCitationDialog(getCitationBibTeX(publicationsDataBibTeX[index]));
+}
 
-    // Create modal
-    const modal = document.createElement('div');
-    modal.className = 'dialog-overlay';
-    modal.style.opacity = '0';
-
-    const modalContent = document.createElement('div');
-    modalContent.className = 'dialog-panel citation-panel';
-    modalContent.innerHTML = `
+function showCitationDialog(bibtex) {
+    const japanese = document.documentElement.lang === 'ja';
+    const modal = document.createElement('dialog');
+    modal.className = 'dialog-panel citation-panel';
+    modal.setAttribute('aria-labelledby', 'citation-title');
+    modal.innerHTML = `
         <div class="dialog-header">
-            <h2>BibTeX</h2>
-            <button id="closeModal" aria-label="Close">×</button>
+            <h2 id="citation-title">BibTeX</h2>
+            <button id="closeModal" type="button" aria-label="${japanese ? '閉じる' : 'Close'}">×</button>
         </div>
         <pre id="bibtexContent"></pre>
         <div class="dialog-actions">
-            <button id="copyBtn" class="pub-btn">Copy</button>
-            <button id="downloadBtn" class="pub-btn">Download .bib</button>
+            <button id="copyBtn" type="button" class="pub-btn">${japanese ? 'コピー' : 'Copy'}</button>
+            <button id="downloadBtn" type="button" class="pub-btn">${japanese ? '.bib をダウンロード' : 'Download .bib'}</button>
         </div>
     `;
-    modalContent.querySelector('#bibtexContent').textContent = bibtex;
+    const content = modal.querySelector('#bibtexContent');
+    content.textContent = bibtex;
 
-    modal.appendChild(modalContent);
-    document.body.appendChild(modal);
-
-    // Animate in
-    requestAnimationFrame(() => {
-        modal.style.opacity = '1';
+    modal.addEventListener('close', () => modal.remove());
+    modal.querySelector('#closeModal').addEventListener('click', () => modal.close());
+    modal.addEventListener('click', (event) => {
+        if (event.target !== modal) return;
+        const bounds = modal.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom) {
+            modal.close();
+        }
     });
 
-    // Add event listeners
-    const closeModal = () => {
-        modal.style.opacity = '0';
-        setTimeout(() => {
-            if (document.body.contains(modal)) {
-                document.body.removeChild(modal);
-            }
-        }, 200);
-    };
+    modal.querySelector('#copyBtn').addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(bibtex);
+        } catch {
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(content);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            if (!document.execCommand('copy')) return;
+            selection.removeAllRanges();
+        }
 
-    // Close modal events
-    document.getElementById('closeModal').addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
+        modal.close();
+        showNotification(japanese ? 'BibTeX をコピーしました。' : 'BibTeX citation copied to clipboard.');
     });
 
-    // Copy button
-    document.getElementById('copyBtn').addEventListener('click', () => {
-        navigator.clipboard.writeText(bibtex).then(() => {
-            const message = (typeof currentLanguage !== 'undefined' && currentLanguage === 'ja')
-                ? 'BibTeX引用がクリップボードにコピーされました！'
-                : 'BibTeX citation copied to clipboard!';
-            showNotification(message);
-            closeModal();
-        }).catch(() => {
-            // Fallback for older browsers
-            const textArea = document.createElement('textarea');
-            textArea.value = bibtex;
-            document.body.appendChild(textArea);
-            textArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            showNotification('BibTeX citation copied!');
-            closeModal();
-        });
-    });
-
-    // Download button
-    document.getElementById('downloadBtn').addEventListener('click', () => {
+    modal.querySelector('#downloadBtn').addEventListener('click', () => {
         const entry = parseBibTeX(bibtex);
         const blob = new Blob([bibtex], { type: 'text/plain' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${entry.key || 'citation'}.bib`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        closeModal();
+        const link = document.createElement('a');
+        const filename = (entry.key || 'citation').replace(/[:/\\]/g, '-');
+        link.href = url;
+        link.download = `${filename}.bib`;
+        modal.appendChild(link);
+        link.click();
+        modal.close();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
     });
 
-    // Escape key to close
-    document.addEventListener('keydown', function handler(e) {
-        if (e.key === 'Escape') {
-            closeModal();
-            document.removeEventListener('keydown', handler);
-        }
-    });
+    document.body.appendChild(modal);
+    modal.showModal();
 }
 
 // Notification function

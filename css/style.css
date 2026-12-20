@@ -525,6 +525,21 @@ h1:lang(ja),
     background: #eff6f4;
 }
 
+.hexagon-list {
+    padding: 0;
+    list-style: none;
+}
+
+.hexagon-icon {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.hexagon-credit {
+    margin-inline-end: 0.4em;
+    color: var(--secondary);
+}
+
 .presentation-header {
     display: flex;
     align-items: center;
@@ -642,6 +657,12 @@ h1:lang(ja),
 
 .citation-panel {
     width: min(52rem, 100% - 2rem);
+    border: 0;
+    color: var(--text);
+}
+
+.citation-panel::backdrop {
+    background: rgb(12 35 36 / 48%);
 }
 
 .dialog-header {
